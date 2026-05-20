@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>FX Pip Calculator</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#06070d;color:#fff;font-family:system-ui,-apple-system,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:18px 14px 48px}
+.mw{width:100%;max-width:440px}
+.sec{font-size:12px;font-weight:700;letter-spacing:.16em;color:#5eb8ff;text-transform:uppercase;display:flex;align-items:center;gap:8px;margin:12px 0 8px}
+.sec::after{content:'';flex:1;height:1px;background:rgba(94,184,255,.2)}
+.irow{display:flex;align-items:center;background:#10111c;border:2px solid #252640;border-radius:10px;overflow:hidden;margin-bottom:8px}
+.itag{padding:0 12px;font-size:12px;font-weight:700;color:#5eb8ff;border-right:2px solid #252640;height:50px;display:flex;align-items:center;background:#181926;white-space:nowrap;min-width:80px}
+.irow input{flex:1;background:transparent;border:none;outline:none;font-size:22px;font-weight:700;color:#fff;padding:0 10px;height:50px;font-family:monospace;-webkit-appearance:none;appearance:none}
+.irow input[type=number]::-webkit-inner-spin-button,
+.irow input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.irow input[type=number]{-moz-appearance:textfield}
+.xbtn{background:none;border:none;color:#6b6e99;font-size:18px;padding:0 14px;height:50px;cursor:pointer;flex-shrink:0}
+.pip-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:10px}
+.pip-grid button,.prow button{background:#10111c;border:2px solid #252640;border-radius:8px;font-family:monospace;font-weight:700;color:#c8cae8;cursor:pointer}
+.pip-grid button{padding:9px 2px;font-size:15px;line-height:1.1;text-align:center}
+.pip-grid button small{display:block;font-size:9px;margin-top:2px;color:#6b6e99}
+.prow{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.prow button{padding:6px 12px;font-size:13px}
+.on{border-color:#7b9fff!important;color:#fff!important;background:rgba(123,159,255,.16)!important}
+.hidden{display:none!important}
+/* pip cards */
+.pip-res{margin-bottom:12px}
+.pip-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.pip-label{font-size:10px;font-weight:700;color:#c8cae8;letter-spacing:.14em;text-transform:uppercase}
+.pip-badge{font-size:12px;font-weight:700;padding:3px 12px;border-radius:20px;background:rgba(123,159,255,.14);color:#7b9fff;border:2px solid rgba(123,159,255,.3)}
+.divrow{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.divline{flex:1;height:1px;background:#252640}
+.divtxt{font-size:12px;color:#c8cae8;white-space:nowrap}
+.divtxt b{color:#fff;font-size:15px}
+.rcard{border-radius:12px;padding:14px 18px;display:flex;align-items:center;gap:14px;margin-bottom:8px}
+.rcard.up{background:rgba(29,255,160,.12);border:3px solid rgba(29,255,160,.7)}
+.rcard.dn{background:rgba(255,61,90,.12);border:3px solid rgba(255,61,90,.7)}
+.rdir{font-size:11px;font-weight:700;margin-bottom:6px}
+.up .rdir{color:#1dffa0}.dn .rdir{color:#ff3d5a}
+.rbadge{font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px;display:inline-block}
+.up .rbadge{background:rgba(29,255,160,.18);color:#1dffa0;border:1px solid rgba(29,255,160,.4)}
+.dn .rbadge{background:rgba(255,61,90,.18);color:#ff3d5a;border:1px solid rgba(255,61,90,.4)}
+.rval{font-family:monospace;font-size:28px;font-weight:700;color:#fff;text-align:right;flex:1}
+/* trade / pnl cards */
+.tcard{border-radius:14px;padding:16px 20px;margin-bottom:12px}
+.tcard.profit{background:rgba(29,255,160,.08);border:3px solid rgba(29,255,160,.6)}
+.tcard.loss{background:rgba(255,61,90,.08);border:3px solid rgba(255,61,90,.6)}
+.tcard.even{background:rgba(123,159,255,.08);border:3px solid rgba(123,159,255,.6)}
+.thead{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
+.tlabel{font-size:10px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:#c8cae8}
+.tst{font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px}
+.profit .tst{background:rgba(29,255,160,.2);color:#1dffa0;border:1px solid rgba(29,255,160,.4)}
+.loss .tst{background:rgba(255,61,90,.2);color:#ff3d5a;border:1px solid rgba(255,61,90,.4)}
+.even .tst{background:rgba(123,159,255,.2);color:#7b9fff;border:1px solid rgba(123,159,255,.4)}
+.tpip{font-family:monospace;font-size:44px;font-weight:700;line-height:1}
+.profit .tpip{color:#1dffa0}.loss .tpip{color:#ff3d5a}.even .tpip{color:#7b9fff}
+.tdiff{font-size:15px;font-weight:700;color:#c8cae8;margin:6px 0 10px}
+.tdiff b{color:#fff;font-size:17px}
+.ptags{display:flex;gap:6px;flex-wrap:wrap}
+.ptag{font-size:11px;padding:4px 10px;border-radius:6px;background:rgba(255,255,255,.05);border:1px solid #252640;color:#c8cae8}
+.ptag b{color:#fff}
+.pamt{font-family:monospace;font-size:40px;font-weight:700;line-height:1;margin-bottom:6px}
+.profit .pamt{color:#1dffa0}.loss .pamt{color:#ff3d5a}.even .pamt{color:#7b9fff}
+.pdet{font-size:13px;color:#c8cae8}
+.pdet b{color:#fff}
+.note{font-size:11px;color:#6b6e99;text-align:center;border-top:1px solid #252640;padding-top:10px;margin-top:8px}
+.note b{color:#7b9fff}
+.hd{text-align:center;margin-bottom:14px}
+.hd-sub{font-size:10px;font-weight:700;letter-spacing:.25em;color:#6b6e99;text-transform:uppercase;margin-bottom:2px}
+.hd h1{font-size:26px;font-weight:800}
+.hd h1 span{color:#7b9fff}
+</style>
+</head>
+<body>
+<div class="mw">
+  <div class="hd">
+    <div class="hd-sub">FX / Pip Calculator</div>
+    <h1>USD<span>/</span>JPY</h1>
+  </div>
+
+  <div class="sec">現在レート</div>
+  <div class="irow">
+    <div class="itag">USD/JPY</div>
+    <input id="iRate" type="number" inputmode="decimal" placeholder="155.000" step="any">
+    <button class="xbtn" onclick="clr('iRate')">✕</button>
+  </div>
+
+  <div class="sec">Pip 選択</div>
+  <div class="pip-grid" id="pgrid"></div>
+
+  <div id="pipRes" class="pip-res hidden">
+    <div class="pip-hd">
+      <span class="pip-label">計算結果</span>
+      <span class="pip-badge" id="pbadge"></span>
+    </div>
+    <div class="divrow">
+      <div class="divline"></div>
+      <div class="divtxt">現在 <b id="rDisp"></b></div>
+      <div class="divline"></div>
+    </div>
+    <div class="rcard up">
+      <div><div class="rdir">▲ 上昇</div><span class="rbadge" id="dUp"></span></div>
+      <div class="rval" id="vUp"></div>
+    </div>
+    <div class="rcard dn">
+      <div><div class="rdir">▼ 下落</div><span class="rbadge" id="dDn"></span></div>
+      <div class="rval" id="vDn"></div>
+    </div>
+  </div>
+
+  <div class="sec">エントリー価格</div>
+  <div class="irow">
+    <div class="itag">ENTRY</div>
+    <input id="iEntry" type="number" inputmode="decimal" placeholder="154.500" step="any">
+    <button class="xbtn" onclick="clr('iEntry')">✕</button>
+  </div>
+
+  <div id="trCard" class="tcard hidden">
+    <div class="thead">
+      <div class="tlabel">現在 VS エントリー</div>
+      <div class="tst" id="tSt"></div>
+    </div>
+    <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:4px">
+      <div class="tpip" id="tPip"></div>
+      <div style="font-size:13px;font-weight:700;color:#c8cae8">pip</div>
+    </div>
+    <div class="tdiff">差額 <b id="tDiff"></b></div>
+    <div class="ptags">
+      <span class="ptag">エントリー <b id="tEnt"></b></span>
+      <span class="ptag">現在 <b id="tCur"></b></span>
+    </div>
+  </div>
+
+  <div class="sec">ロット数</div>
+  <div class="irow">
+    <div class="itag">LOT</div>
+    <input id="iLot" type="number" inputmode="decimal" placeholder="0.10" step="any">
+    <button class="xbtn" onclick="clr('iLot');clrActive('lgrid')">✕</button>
+  </div>
+  <div class="prow" id="lgrid"></div>
+
+  <div class="sec">口数（ポジション数）</div>
+  <div class="irow">
+    <div class="itag">口数</div>
+    <input id="iPos" type="number" inputmode="numeric" placeholder="1" step="1">
+    <button class="xbtn" onclick="clr('iPos');clrActive('posgrid')">✕</button>
+  </div>
+  <div class="prow" id="posgrid"></div>
+
+  <div id="pnlCard" class="tcard hidden">
+    <div class="thead">
+      <div class="tlabel">損益（USD）</div>
+      <div style="font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;background:rgba(123,159,255,.14);color:#7b9fff;border:2px solid rgba(123,159,255,.3)" id="pTag"></div>
+    </div>
+    <div class="pamt" id="pAmt"></div>
+    <div class="pdet" id="pDet"></div>
+  </div>
+
+  <div class="note"><b>1 pip = 0.01円</b>　例）155.00 + 10pip → 155.10</div>
+</div>
+
+<script>
+(function(){
+  var selPip=null;
+
+  // build pip buttons
+  [10,20,30,40,50,60,70,80,90,100].forEach(function(p){
+    var b=document.createElement('button');
+    b.innerHTML=p+'<small>pip</small>';
+    b.onclick=function(){
+      clrActive('pgrid');
+      this.classList.add('on');
+      selPip=p;
+      go();
+    };
+    document.getElementById('pgrid').appendChild(b);
+  });
+
+  // build lot buttons
+  [0.01,0.05,0.10,0.50,1.00].forEach(function(l){
+    var b=document.createElement('button');
+    b.textContent=l.toFixed(2);
+    b.onclick=function(){
+      clrActive('lgrid');
+      this.classList.add('on');
+      document.getElementById('iLot').value=l.toFixed(2);
+      go();
+    };
+    document.getElementById('lgrid').appendChild(b);
+  });
+
+  // build pos buttons
+  [1,2,3,5,10].forEach(function(p){
+    var b=document.createElement('button');
+    b.textContent=p+'\u53e3';
+    b.onclick=function(){
+      clrActive('posgrid');
+      this.classList.add('on');
+      document.getElementById('iPos').value=p;
+      go();
+    };
+    document.getElementById('posgrid').appendChild(b);
+  });
+
+  // input listeners
+  ['iRate','iEntry','iLot','iPos'].forEach(function(id){
+    document.getElementById(id).addEventListener('input',go);
+  });
+
+  function clrActive(id){
+    document.getElementById(id).querySelectorAll('button').forEach(function(b){b.classList.remove('on');});
+  }
+  window.clrActive=clrActive;
+
+  window.clr=function(id){
+    document.getElementById(id).value='';
+    go();
+  };
+
+  function g(id){return parseFloat(document.getElementById(id).value);}
+  function gi(id){return parseInt(document.getElementById(id).value)||1;}
+  function sh(id,v){
+    var el=document.getElementById(id);
+    if(v) el.classList.remove('hidden'); else el.classList.add('hidden');
+  }
+  function sc(st){return st==='profit'?'#1dffa0':st==='loss'?'#ff3d5a':'#7b9fff';}
+
+  function go(){
+    var rate=g('iRate'), entry=g('iEntry'), lot=g('iLot'), pos=gi('iPos');
+    var hasR=(!isNaN(rate)&&rate>0), hasE=(!isNaN(entry)&&entry>0), hasL=(!isNaN(lot)&&lot>0);
+
+    // pip
+    if(hasR&&selPip){
+      var d=selPip*0.01;
+      document.getElementById('pbadge').textContent=selPip+' pip';
+      document.getElementById('rDisp').textContent=rate.toFixed(3);
+      document.getElementById('vUp').textContent=(rate+d).toFixed(3);
+      document.getElementById('dUp').textContent='+'+(d).toFixed(2)+'\u5186';
+      document.getElementById('vDn').textContent=(rate-d).toFixed(3);
+      document.getElementById('dDn').textContent='-'+(d).toFixed(2)+'\u5186';
+      sh('pipRes',true);
+    } else sh('pipRes',false);
+
+    // trade
+    var tc=document.getElementById('trCard');
+    if(hasR&&hasE){
+      var pips=Math.round((rate-entry)/0.01);
+      var abs=Math.abs(pips);
+      var usd=(abs*0.01/rate).toFixed(5);
+      var st=pips>0?'profit':pips<0?'loss':'even';
+      tc.className='tcard '+st;
+      document.getElementById('tPip').textContent=(pips>0?'+':'')+pips;
+      document.getElementById('tSt').textContent=st==='profit'?'\u25b2 \u4e0a\u6607\u4e2d':st==='loss'?'\u25bc \u4e0b\u843d\u4e2d':'\u2192 \u540c\u5024';
+      document.getElementById('tDiff').textContent=(pips>0?'+':pips<0?'-':'')+'$'+usd+' USD';
+      document.getElementById('tEnt').textContent=entry.toFixed(3);
+      document.getElementById('tCur').textContent=rate.toFixed(3);
+      sh('trCard',true);
+    } else sh('trCard',false);
+
+    // pnl
+    var pc=document.getElementById('pnlCard');
+    if(hasR&&hasE&&hasL){
+      var pips2=Math.round((rate-entry)/0.01);
+      var pu=(lot*100000*0.01)/rate;
+      var tot=pips2*pu*pos;
+      var pst=tot>0?'profit':tot<0?'loss':'even';
+      pc.className='tcard '+pst;
+      document.getElementById('pTag').textContent=lot.toFixed(2)+' lot \xd7 '+pos+'\u53e3';
+      document.getElementById('pAmt').textContent=(tot>0?'+':tot<0?'-':'')+'$'+Math.abs(tot).toFixed(2);
+      document.getElementById('pDet').innerHTML='<b>'+(pips2>0?'+':'')+pips2+'</b> pip \xd7 <b>'+pu.toFixed(3)+'</b> USD/pip \xd7 <b>'+pos+'</b>\u53e3';
+      sh('pnlCard',true);
+    } else sh('pnlCard',false);
+  }
+})();
+</script>
+</body>
+</html>
